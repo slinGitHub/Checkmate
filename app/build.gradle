@@ -12,7 +12,7 @@ android {
         minSdk 21
         targetSdk 35
         versionCode 1
-        versionName "1.0"
+        versionName "V0.6"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -26,6 +26,15 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    lint {
+        abortOnError false
+        baseline = file("lint-baseline.xml")
     }
 }
 
@@ -52,6 +61,8 @@ dependencies {
     implementation("androidx.core:core-splashscreen:1.0.1")
 
     // ACRA (Die Version 4.x ist viel zu alt für Android 14)
-    implementation 'ch.acra:acra-http:5.11.3'
+    implementation('ch.acra:acra-http:5.11.3') {
+        exclude group: 'commons-logging', module: 'commons-logging'
+    }
 
 }

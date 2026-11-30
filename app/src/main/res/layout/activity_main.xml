@@ -1,312 +1,323 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main_layout"
+    android:id="@+id/coordinator_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?colorBackgroundCheckmate"
-    tools:context=".MainActivity">
+    android:background="?colorBackgroundCheckmate">
 
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/my_toolbar"
+    <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        xmlns:tools="http://schemas.android.com/tools"
+        android:id="@+id/main_layout"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
+        android:layout_height="match_parent"
         android:background="?colorBackgroundCheckmate"
-        android:elevation="4dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        tools:context=".MainActivity">
 
-<!--     Spacing Views instead of TextViews for better performance -->
-    <View
-        android:id="@+id/lineText4"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginStart="-15dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="0dp"
-        android:layout_marginBottom="5dp"
-        android:background="@drawable/bg_card_main"
-        android:elevation="0dp"
-        app:layout_constraintBottom_toTopOf="@+id/guideline6"
-        app:layout_constraintEnd_toStartOf="@+id/guideline5"
-        app:layout_constraintStart_toStartOf="@+id/BarChart"
-        app:layout_constraintTop_toBottomOf="@+id/my_toolbar" />
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/my_toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="?colorBackgroundCheckmate"
+            android:elevation="4dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-    <com.example.a20210207_checkmate2.SelectionBandView
-        android:id="@+id/selectionBand"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="9dp"
-        android:layout_marginBottom="9dp"
-        android:elevation="1dp"
-        app:layout_constraintTop_toBottomOf="@+id/my_toolbar"
-        app:layout_constraintBottom_toTopOf="@+id/guideline6"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/guideline5" />
+    <!--     Spacing Views instead of TextViews for better performance -->
+        <View
+            android:id="@+id/lineText4"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="-15dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="0dp"
+            android:layout_marginBottom="5dp"
+            android:background="@drawable/bg_card_main"
+            android:elevation="0dp"
+            app:layout_constraintBottom_toTopOf="@+id/guideline6"
+            app:layout_constraintEnd_toStartOf="@+id/guideline5"
+            app:layout_constraintStart_toStartOf="@+id/BarChart"
+            app:layout_constraintTop_toBottomOf="@+id/my_toolbar" />
 
-    <View
-        android:id="@+id/lineText5"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginStart="0dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="5dp"
-        android:layout_marginBottom="5dp"
-        android:background="@drawable/bg_card_avg"
-        android:elevation="4dp"
-        app:layout_constraintBottom_toTopOf="@+id/guideline6"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/guideline5"
-        app:layout_constraintTop_toBottomOf="@+id/my_toolbar" />
+        <com.example.a20210207_checkmate2.SelectionBandView
+            android:id="@+id/selectionBand"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="9dp"
+            android:layout_marginBottom="9dp"
+            android:elevation="1dp"
+            app:layout_constraintTop_toBottomOf="@+id/my_toolbar"
+            app:layout_constraintBottom_toTopOf="@+id/guideline6"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/guideline5" />
 
-    <View
-        android:id="@+id/lineText6"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginStart="5dp"
-        android:layout_marginEnd="5dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginBottom="5dp"
-        android:background="@drawable/bg_card_graph"
-        android:elevation="2dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/DayLineChart"
-        app:layout_constraintTop_toBottomOf="@+id/lineText5" />
+        <View
+            android:id="@+id/lineText5"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="0dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="5dp"
+            android:layout_marginBottom="5dp"
+            android:background="@drawable/bg_card_avg"
+            android:elevation="4dp"
+            app:layout_constraintBottom_toTopOf="@+id/guideline6"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/guideline5"
+            app:layout_constraintTop_toBottomOf="@+id/my_toolbar" />
 
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:orientation="horizontal"
-        app:layout_constraintGuide_percent="0.35" />
+        <View
+            android:id="@+id/lineText6"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="5dp"
+            android:layout_marginEnd="5dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginBottom="5dp"
+            android:background="@drawable/bg_card_graph"
+            android:elevation="2dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="@+id/DayLineChart"
+            app:layout_constraintTop_toBottomOf="@+id/lineText5" />
 
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guidelineLowEvents"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:orientation="horizontal"
-        app:layout_constraintGuide_percent="0.6" />
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/guideline"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:orientation="horizontal"
+            app:layout_constraintGuide_percent="0.35" />
 
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline6"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:orientation="horizontal"
-        app:layout_constraintGuide_percent="0.75" />
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/guidelineLowEvents"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:orientation="horizontal"
+            app:layout_constraintGuide_percent="0.6" />
 
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline5"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.80" />
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/guideline6"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:orientation="horizontal"
+            app:layout_constraintGuide_percent="0.75" />
 
-    <com.github.mikephil.charting.charts.LineChart
-        android:id="@+id/LineChart"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginStart="-20dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="-20dp"
-        android:elevation="2dp"
-        app:layout_constraintBottom_toTopOf="@+id/guideline"
-        app:layout_constraintEnd_toEndOf="@+id/guideline5"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/my_toolbar" />
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/guideline5"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:orientation="vertical"
+            app:layout_constraintGuide_percent="0.80" />
 
-    <TextView
-        android:id="@+id/lineText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="50dp"
-        android:elevation="6dp"
-        android:text="GMI"
-        android:textColor="?attr/colorTextHeading"
-        android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/my_toolbar" />
+        <com.github.mikephil.charting.charts.LineChart
+            android:id="@+id/LineChart"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="-20dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="-20dp"
+            android:elevation="2dp"
+            app:layout_constraintBottom_toTopOf="@+id/guideline"
+            app:layout_constraintEnd_toEndOf="@+id/guideline5"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/my_toolbar" />
 
-    <com.github.mikephil.charting.charts.LineChart
-        android:id="@+id/LineChartAvg"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginEnd="5dp"
-        android:elevation="4dp"
-        app:layout_constraintBottom_toTopOf="@+id/guideline"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/guideline5"
-        app:layout_constraintTop_toBottomOf="@+id/my_toolbar" />
+        <TextView
+            android:id="@+id/lineText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="50dp"
+            android:elevation="6dp"
+            android:text="GMI"
+            android:textColor="?attr/colorTextHeading"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/my_toolbar" />
 
-    <TextView
-        android:id="@+id/barText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="10dp"
-        android:elevation="6dp"
-        android:text="In Range (70-140mg/dl)"
-        android:textColor="?attr/colorTextHeading"
-        android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/guideline" />
+        <com.github.mikephil.charting.charts.LineChart
+            android:id="@+id/LineChartAvg"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="5dp"
+            android:elevation="4dp"
+            app:layout_constraintBottom_toTopOf="@+id/guideline"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="@+id/guideline5"
+            app:layout_constraintTop_toBottomOf="@+id/my_toolbar" />
 
-    <com.github.mikephil.charting.charts.BarChart
-        android:id="@+id/BarChart"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginStart="-20dp"
-        android:layout_marginTop="25dp"
-        android:layout_marginEnd="-20dp"
-        android:layout_marginBottom="-10dp"
-        android:elevation="2dp"
-        app:layout_constraintBottom_toTopOf="@+id/guidelineLowEvents"
-        app:layout_constraintEnd_toEndOf="@+id/guideline5"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/guideline" />
+        <TextView
+            android:id="@+id/barText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="10dp"
+            android:elevation="6dp"
+            android:text="In Range (70-140mg/dl)"
+            android:textColor="?attr/colorTextHeading"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/guideline" />
+
+        <com.github.mikephil.charting.charts.BarChart
+            android:id="@+id/BarChart"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="-20dp"
+            android:layout_marginTop="25dp"
+            android:layout_marginEnd="-20dp"
+            android:layout_marginBottom="-10dp"
+            android:elevation="2dp"
+            app:layout_constraintBottom_toTopOf="@+id/guidelineLowEvents"
+            app:layout_constraintEnd_toEndOf="@+id/guideline5"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/guideline" />
 
 
-<!--    <com.github.mikephil.charting.charts.LineChart-->
-<!--        android:id="@+id/LowLineChart"-->
-<!--        android:layout_width="0dp"-->
-<!--        android:layout_height="0dp"-->
-<!--        android:layout_marginStart="-20dp"-->
-<!--        android:layout_marginTop="25dp"-->
-<!--        android:layout_marginEnd="-20dp"-->
-<!--        android:elevation="2dp"-->
-<!--        app:layout_constraintBottom_toTopOf="@+id/guidelineLowEvents"-->
-<!--        app:layout_constraintEnd_toEndOf="@+id/guideline5"-->
-<!--        app:layout_constraintStart_toStartOf="parent"-->
-<!--        app:layout_constraintTop_toBottomOf="@+id/guideline" />-->
+    <!--    <com.github.mikephil.charting.charts.LineChart-->
+    <!--        android:id="@+id/LowLineChart"-->
+    <!--        android:layout_width="0dp"-->
+    <!--        android:layout_height="0dp"-->
+    <!--        android:layout_marginStart="-20dp"-->
+    <!--        android:layout_marginTop="25dp"-->
+    <!--        android:layout_marginEnd="-20dp"-->
+    <!--        android:elevation="2dp"-->
+    <!--        app:layout_constraintBottom_toTopOf="@+id/guidelineLowEvents"-->
+    <!--        app:layout_constraintEnd_toEndOf="@+id/guideline5"-->
+    <!--        app:layout_constraintStart_toStartOf="parent"-->
+    <!--        app:layout_constraintTop_toBottomOf="@+id/guideline" />-->
 
-    <com.github.mikephil.charting.charts.BarChart
-        android:id="@+id/BarChartAvg"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="25dp"
-        android:layout_marginStart="0dp"
-        android:layout_marginEnd="5dp"
-        android:layout_marginBottom="-10dp"
-        android:elevation="4dp"
-        app:layout_constraintBottom_toTopOf="@+id/guidelineLowEvents"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/guideline5"
-        app:layout_constraintTop_toBottomOf="@+id/guideline" />
+        <com.github.mikephil.charting.charts.BarChart
+            android:id="@+id/BarChartAvg"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="25dp"
+            android:layout_marginStart="0dp"
+            android:layout_marginEnd="5dp"
+            android:layout_marginBottom="-10dp"
+            android:elevation="4dp"
+            app:layout_constraintBottom_toTopOf="@+id/guidelineLowEvents"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="@+id/guideline5"
+            app:layout_constraintTop_toBottomOf="@+id/guideline" />
 
-    <TextView
-        android:id="@+id/lowEventText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="17dp"
-        android:layout_marginTop="10dp"
-        android:text="Min Glucose &amp; No Min Events"
-        android:textColor="?attr/colorTextHeading"
-        android:textStyle="bold"
-        android:elevation="6dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/guidelineLowEvents" />
+        <TextView
+            android:id="@+id/lowEventText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="17dp"
+            android:layout_marginTop="10dp"
+            android:text="Min Glucose &amp; No Min Events"
+            android:textColor="?attr/colorTextHeading"
+            android:textStyle="bold"
+            android:elevation="6dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/guidelineLowEvents" />
 
-    <com.github.mikephil.charting.charts.LineChart
-        android:id="@+id/LowLineChart"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginStart="-20dp"
-        android:layout_marginTop="25dp"
-        android:layout_marginEnd="-20dp"
-        android:layout_marginBottom="0dp"
-        android:elevation="2dp"
-        app:layout_constraintBottom_toTopOf="@+id/guideline6"
-        app:layout_constraintEnd_toStartOf="@+id/guideline5"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/guidelineLowEvents" />
+        <com.github.mikephil.charting.charts.LineChart
+            android:id="@+id/LowLineChart"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="-20dp"
+            android:layout_marginTop="25dp"
+            android:layout_marginEnd="-20dp"
+            android:layout_marginBottom="0dp"
+            android:elevation="2dp"
+            app:layout_constraintBottom_toTopOf="@+id/guideline6"
+            app:layout_constraintEnd_toStartOf="@+id/guideline5"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/guidelineLowEvents" />
 
-    <com.github.mikephil.charting.charts.LineChart
-        android:id="@+id/DayLineChart"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginBottom="5dp"
-        android:elevation="2dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/guideline6" />
+        <com.github.mikephil.charting.charts.LineChart
+            android:id="@+id/DayLineChart"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginBottom="5dp"
+            android:elevation="2dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/guideline6" />
 
-    <TextView
-        android:id="@+id/DayLineChartText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="17dp"
-        android:layout_marginTop="10dp"
-        android:elevation="6dp"
-        android:text="Glucose Day Plot"
-        android:textColor="?attr/colorTextHeading"
-        android:textStyle="bold"
-        app:layout_constraintTop_toBottomOf="@+id/guideline6"
-        app:layout_constraintStart_toStartOf="parent" />
+        <TextView
+            android:id="@+id/DayLineChartText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="17dp"
+            android:layout_marginTop="10dp"
+            android:elevation="6dp"
+            android:text="Glucose Day Plot"
+            android:textColor="?attr/colorTextHeading"
+            android:textStyle="bold"
+            app:layout_constraintTop_toBottomOf="@+id/guideline6"
+            app:layout_constraintStart_toStartOf="parent" />
 
-    <Button
-        android:id="@+id/DayLineChartButton"
-        android:layout_width="wrap_content"
-        android:layout_height="25dp"
-        android:layout_marginEnd="17dp"
-        android:background="@drawable/round_button"
-        android:elevation="6dp"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        android:paddingTop="0dp"
-        android:paddingBottom="0dp"
-        android:onClick="onDaysButtonClick"
-        android:textColor="?attr/colorTextHeading"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        android:visibility="visible"
-        app:layout_constraintBottom_toBottomOf="@+id/DayLineChartText"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/DayLineChartText" />
+        <Button
+            android:id="@+id/DayLineChartButton"
+            android:layout_width="wrap_content"
+            android:layout_height="25dp"
+            android:layout_marginEnd="17dp"
+            android:background="@drawable/round_button"
+            android:elevation="6dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="0dp"
+            android:paddingBottom="0dp"
+            android:onClick="onDaysButtonClick"
+            android:textColor="?attr/colorTextHeading"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="visible"
+            app:layout_constraintBottom_toBottomOf="@+id/DayLineChartText"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/DayLineChartText" />
 
-    <TextView
-        android:id="@+id/DayLineChartTextPercentage"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="2dp"
-        android:elevation="6dp"
-        android:text="@string/percent_sign"
-        android:textColor="@color/white"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@+id/DayLineChartText"
-        app:layout_constraintStart_toEndOf="@+id/DayLineChartButton"
-        app:layout_constraintTop_toTopOf="@+id/DayLineChartText" />
+        <TextView
+            android:id="@+id/DayLineChartTextPercentage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="2dp"
+            android:elevation="6dp"
+            android:text="@string/percent_sign"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@+id/DayLineChartText"
+            app:layout_constraintStart_toEndOf="@+id/DayLineChartButton"
+            app:layout_constraintTop_toTopOf="@+id/DayLineChartText" />
 
-    <!-- Overlay for smooth transition on the left edge -->
-<!--    <View-->
-<!--        android:id="@+id/leftEdgeOverlay"-->
-<!--        android:layout_width="30dp"-->
-<!--        android:layout_height="0dp"-->
-<!--        android:background="@drawable/left_edge_gradient"-->
-<!--        android:elevation="3dp"-->
-<!--        android:clickable="false"-->
-<!--        android:focusable="false"-->
-<!--        app:layout_constraintBottom_toTopOf="@+id/DayLineChartText"-->
-<!--        app:layout_constraintStart_toStartOf="parent"-->
-<!--        app:layout_constraintTop_toBottomOf="@+id/my_toolbar" />-->
+        <!-- Overlay for smooth transition on the left edge -->
+    <!--    <View-->
+    <!--        android:id="@+id/leftEdgeOverlay"-->
+    <!--        android:layout_width="30dp"-->
+    <!--        android:layout_height="0dp"-->
+    <!--        android:background="@drawable/left_edge_gradient"-->
+    <!--        android:elevation="3dp"-->
+    <!--        android:clickable="false"-->
+    <!--        android:focusable="false"-->
+    <!--        app:layout_constraintBottom_toTopOf="@+id/DayLineChartText"-->
+    <!--        app:layout_constraintStart_toStartOf="parent"-->
+    <!--        app:layout_constraintTop_toBottomOf="@+id/my_toolbar" />-->
 
-    <!-- Overlay for smooth transition on the right edge -->
-<!--    <View-->
-<!--        android:id="@+id/rightEdgeOverlay"-->
-<!--        android:layout_width="30dp"-->
-<!--        android:layout_height="0dp"-->
-<!--        android:layout_marginEnd="-15dp"-->
-<!--        android:background="@drawable/right_edge_gradient"-->
-<!--        android:elevation="3dp"-->
-<!--        android:clickable="false"-->
-<!--        android:focusable="false"-->
-<!--        app:layout_constraintBottom_toTopOf="@+id/DayLineChartText"-->
-<!--        app:layout_constraintEnd_toStartOf="@+id/guideline5"-->
-<!--        app:layout_constraintTop_toBottomOf="@+id/my_toolbar" />-->
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <!-- Overlay for smooth transition on the right edge -->
+    <!--    <View-->
+    <!--        android:id="@+id/rightEdgeOverlay"-->
+    <!--        android:layout_width="30dp"-->
+    <!--        android:layout_height="0dp"-->
+    <!--        android:layout_marginEnd="-15dp"-->
+    <!--        android:background="@drawable/right_edge_gradient"-->
+    <!--        android:elevation="3dp"-->
+    <!--        android:clickable="false"-->
+    <!--        android:focusable="false"-->
+    <!--        app:layout_constraintBottom_toTopOf="@+id/DayLineChartText"-->
+    <!--        app:layout_constraintEnd_toStartOf="@+id/guideline5"-->
+    <!--        app:layout_constraintTop_toBottomOf="@+id/my_toolbar" />-->
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

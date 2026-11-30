@@ -6,7 +6,7 @@
         <item name="android:statusBarColor" tools:targetApi="l">#EEF0F3</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
         <item name="colorActionBarCheckmate">#EEF0F3</item>
-        <item name="android:windowSplashScreenBackground">#EEF0F3</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">#EEF0F3</item>
 
         <item name="popupTheme">@style/ThemeOverlay.AppCompat.Light</item>
         <item name="android:textColorSecondary">#012D37</item>
@@ -67,7 +67,7 @@
         <item name="android:statusBarColor" tools:targetApi="l">#121212</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
         <item name="colorActionBarCheckmate">#1E1E1E</item>
-        <item name="android:windowSplashScreenBackground">#2D2D2D</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">#2D2D2D</item>
 
         <item name="popupTheme">@style/ThemeOverlay.AppCompat.Dark</item>
         <item name="android:textColorPrimary">#FFFFFF</item>

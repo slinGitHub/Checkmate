@@ -54,6 +54,7 @@ import com.github.mikephil.charting.components.YAxis;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.highlight.Highlight;
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener;
+import com.google.android.material.snackbar.Snackbar;
 
 import static com.example.a20210207_checkmate2.SettingsActivity.KEY_PREF_MEAN_DAYS;
 import static java.lang.Integer.parseInt;
@@ -72,6 +73,9 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
     private RotateAnimation rotateAnimation;
     long syncStartTime;
 
+    private static final String PREFS_NAME = "donation_prefs";
+    private static final String KEY_LAST_SHOWN = "donation_last_shown";
+
 
     //-------------------------------------------------------------------------------
     // Reload Content after getting back to Main window
@@ -88,6 +92,10 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
         // start Program
         startProgram();
         animateRefreshButton(this);
+
+        // Wähle ein View als Parent, z. B. die Root-Layout ID
+        View coordinator = findViewById(R.id.main_layout);
+        showCoffeeDonationSnackbar(coordinator);
     }
 
     //-------------------------------------------------------------------------------
@@ -685,6 +693,45 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
                 buttonSync.clearAnimation();
             }
         }, 100);
+    }
+
+
+
+    private void showCoffeeDonationSnackbar(View parentView) {
+        if (!shouldShowDonationSnackbar()) return;
+
+        String message = "Enjoying the app? Donate me a coffee to support its growth! ☕";
+
+        Snackbar snackbar = Snackbar.make(parentView, message, Snackbar.LENGTH_INDEFINITE);
+
+        // Snackbar an den Button binden
+        //snackbar.setAnchorView(anchorView);
+
+        setLastShownSnackbar(); // optional
+
+        snackbar.setAction("DONATE", v -> {
+            String url = "https://www.paypal.com/ncp/payment/45ZZ36ESHSZNS";
+            parentView.getContext().startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            snackbar.dismiss();
+        });
+
+        snackbar.setActionTextColor(Color.parseColor("#2A9D8F"));
+        snackbar.show();
+    }
+
+    // Prüfen, ob die Erinnerung angezeigt werden soll
+    private boolean shouldShowDonationSnackbar() {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        long lastShown = prefs.getLong(KEY_LAST_SHOWN, 0);
+        long now = System.currentTimeMillis();
+        long threeMonthsMillis = 1000L * 60 * 60 * 24 * 30 * 3; // ca. 3 Monate
+        return now - lastShown > threeMonthsMillis;
+    }
+
+    // Zeitstempel speichern
+    private void setLastShownSnackbar() {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        prefs.edit().putLong(KEY_LAST_SHOWN, System.currentTimeMillis()).apply();
     }
 
 }
