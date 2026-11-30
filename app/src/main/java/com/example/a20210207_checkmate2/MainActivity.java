@@ -105,7 +105,7 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
     public void onCreate(Bundle savedInstanceState) {
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false);
         sharedPref = PreferenceManager.getDefaultSharedPreferences(this);
-        String initialTheme = sharedPref.getString(SettingsActivity.KEY_PREF_COLOR_THEME, "dark");
+        String initialTheme = sharedPref.getString(SettingsActivity.KEY_PREF_COLOR_THEME, "bright");
         if ("bright".equals(initialTheme)) {
             setTheme(R.style.AppTheme_bright);
         } else {
@@ -128,9 +128,9 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
         initNightscoutURL = false;
 
         // Set Theme if changed
-        currentTheme = sharedPref.getString("currentTheme", "darkBlue");
+        currentTheme = sharedPref.getString("currentTheme", "bright");
 
-        String theme = sharedPref.getString(SettingsActivity.KEY_PREF_COLOR_THEME, "darkBlue");
+        String theme = sharedPref.getString(SettingsActivity.KEY_PREF_COLOR_THEME, "bright");
         if (!currentTheme.equals(theme)) {
             // Update current Theme
             sharedPref.edit().putString("currentTheme", theme).apply();

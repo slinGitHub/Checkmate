@@ -8,7 +8,7 @@
     <string name="VeryOutOfRange"><![CDATA[<40%]]></string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
-    <string name="defaultColor">darkBlue</string>
+    <string name="defaultColor">bright</string>
     <string name="defaultGlucoseUnit">mgdL</string>
     <string name="hyperlink"><a href="https://slingithub.github.io/CheckmateWeb/">slingithub.github.io/CheckmateWeb</a></string>
     <string name="crash_toast_text">Your App has crashed, do you want to send a report?</string>
