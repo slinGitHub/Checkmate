@@ -8,7 +8,7 @@
         android:roundIcon="@mipmap/ic_launcher4_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme_bright"
-        android:hardwareAccelerated="false">
+        android:hardwareAccelerated="true">
         <receiver
             android:name=".NotificationReceiver">
         </receiver>

@@ -4,11 +4,7 @@ import android.content.Context;
 import android.os.AsyncTask;
 import android.widget.Toast;
 
-import java.io.BufferedOutputStream;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 
 public class SaveGlucoseData extends AsyncTask<String, Void, Boolean> {
@@ -33,22 +29,11 @@ public class SaveGlucoseData extends AsyncTask<String, Void, Boolean> {
         //-------------------------------------------------------------------------------
         // Save Glucose Data to local file for faster startup
         //-------------------------------------------------------------------------------
-
         try {
-            FileOutputStream fos = context.openFileOutput("glucoseDataRaw.dat", Context.MODE_PRIVATE);
-            //FileOutputStream fos = new FileOutputStream("glucoseDataRaw.dat");
-            BufferedOutputStream buffer = new BufferedOutputStream(fos);
-            ObjectOutputStream os = new ObjectOutputStream(buffer);
-            os.writeObject(glucoseDataRaw);
-            os.close();
-            fos.close();
-
+            GlucoseCacheStore.write(context.getApplicationContext(), glucoseDataRaw);
             worked = true;
-
-        } catch (FileNotFoundException fileNotFoundException) {
-            // Do Something
-        } catch (IOException ioException) {
-            // Do Something
+        } catch (IOException | RuntimeException e) {
+            android.util.Log.w(SpeedLog.TAG, "Could not write the glucose cache", e);
         }
 
         return worked;
