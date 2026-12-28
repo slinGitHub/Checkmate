@@ -41,10 +41,6 @@ import android.widget.Toast;
 
 import androidx.core.graphics.drawable.DrawableCompat;
 
-import java.io.BufferedInputStream;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -66,6 +62,8 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
     private SharedPreferences sharedPref;
     private Boolean initNightscoutURL;
     private GlucoseEntry lastDate;
+    /** true when the last Nightscout request only asked for readings newer than the cache. */
+    private boolean lastRequestWasIncremental = false;
     private Boolean isSyncServiceRunning = false;
     private ArrayList<GlucoseEntry> glucoseDataRawStore = new ArrayList<>();
     private CalcHba1c calcHba1c;
@@ -254,25 +252,14 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
         //-------------------------------------------------------------------------------
         // Load local copy of glucose data
         //-------------------------------------------------------------------------------
-        // If local data can be retrieved load first local and then update data
-        ArrayList<GlucoseEntry> glucoseDataRaw;
-
-        try {
-            FileInputStream fis;
-            fis = this.openFileInput("glucoseDataRaw.dat");
-            BufferedInputStream bFis = new BufferedInputStream(fis);
-            ObjectInputStream is = new ObjectInputStream(bFis);
-            glucoseDataRaw = (ArrayList<GlucoseEntry>) is.readObject();
-            is.close();
-            fis.close();
-
-            // If local data was found -> load it
-            if (glucoseDataRaw.size() > 0) {
-                processFinish(glucoseDataRaw, false);
-            }
-
-        } catch (IOException | ClassNotFoundException fileNotFoundException) {
-            fileNotFoundException.printStackTrace();
+        // If local data can be retrieved load first local and then update data.
+        //
+        // This MUST read the same file SaveGlucoseData writes (GlucoseCacheStore), otherwise the
+        // cache is never found, lastDate stays null, sinceDate stays 0 and every start downloads
+        // the complete history again instead of only the new readings.
+        ArrayList<GlucoseEntry> glucoseDataRaw = GlucoseCacheStore.read(getApplicationContext());
+        if (glucoseDataRaw != null && !glucoseDataRaw.isEmpty()) {
+            processFinish(glucoseDataRaw, false);
         }
 
         //-------------------------------------------------------------------------------
@@ -341,6 +328,7 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
                 if (lastDate != null && nightscoutMaxDataPoints <= glucoseDataRawStore.size()) {
                     sinceDate = lastDate.date.getTime();
                 }
+                lastRequestWasIncremental = sinceDate > 0;
                 if (lastDate != null) {
                     if (new Date().getTime() - lastDate.date.getTime() < 5 * 60 * 1000) {
                         // No need to check for new data if, latest record is less than 5 minutes old
@@ -357,11 +345,14 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
                 }
                 // Enter String to Nightscout Data
                 // Data formation example : https://github.com/nightscout/cgm-remote-monitor/blob/master/swagger.json
+                // find[date][$gt] expects the epoch millis of the newest cached reading, so only
+                // the missing readings are transferred (sinceDate == 0 -> download the newest data).
                 String url = nightscoutURLPref
                         + "/api/v1/entries/sgv.csv?count="
-                        + nightscoutMaxDataPoints
-                        + "&find[date][$gt]="
-                        + sinceDate;
+                        + nightscoutMaxDataPoints;
+                if (sinceDate > 0) {
+                    url = url + "&find[date][$gt]=" + sinceDate;
+                }
                 // Add token if necessary
                 if (!nightscoutTokenPref.equals("Enter your token here for the readable role at your nightscout page."))
                     url = url + "&token=" + nightscoutTokenPref;
@@ -369,6 +360,9 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
                 //String urlVeryShort = nightscoutURLPref + "/api/v1/entries/sgv.csv"; // Very Short Dataset
 
                 Toast.makeText(this, "Connecting to " + nightscoutURLPref, Toast.LENGTH_SHORT).show();
+                SpeedLog.note("NET", "Nightscout GET since="
+                        + (sinceDate > 0 ? new Date(sinceDate).toString() : "all")
+                        + ", count=" + nightscoutMaxDataPoints);
 
                 // Try to get data from Nightscout
                 ReadGlucoseEntry task = new ReadGlucoseEntry(this);
@@ -418,8 +412,12 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
             }
         }
 
-        if (glucoseDataRaw != null && glucoseDataRaw.size() == 0) {
-            Toast.makeText(this, "No Glucose Data found at the provided Nightscout URL..", Toast.LENGTH_SHORT).show();
+        if (glucoseDataRaw != null && glucoseDataRaw.isEmpty()) {
+            // An incremental request that returns nothing just means: no new reading yet.
+            Toast.makeText(this, lastRequestWasIncremental && saveData
+                            ? "No new glucose data since the last sync.."
+                            : "No Glucose Data found at the provided Nightscout URL..",
+                    Toast.LENGTH_SHORT).show();
         } else {
             Toast.makeText(this, "Nightscout data received..", Toast.LENGTH_SHORT).show();
         }
