@@ -27,7 +27,6 @@ public class ReadGlucoseEntry extends AsyncTask<String, ArrayList<GlucoseEntry>,
     @Override
     protected Void doInBackground(String... params) {
 
-        long tStart = android.os.SystemClock.elapsedRealtime();
         try {
             //create url object to point to the file location on internet
             URL url = new URL(params[0]);
@@ -56,9 +55,7 @@ public class ReadGlucoseEntry extends AsyncTask<String, ArrayList<GlucoseEntry>,
             e.printStackTrace();
             //close dialog if error occurs
         }
-        SpeedLog.note("NET", "HTTP + CSV parse done in "
-                + (android.os.SystemClock.elapsedRealtime() - tStart) + " ms ("
-                + values.size() + " entries parsed)");
+        int i = 0;
         return null;
     }
 

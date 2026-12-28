@@ -41,6 +41,10 @@ import android.widget.Toast;
 
 import androidx.core.graphics.drawable.DrawableCompat;
 
+import java.io.BufferedInputStream;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -69,20 +73,6 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
     private RotateAnimation rotateAnimation;
     long syncStartTime;
 
-    /**
-     * Single background worker for cache I/O and the HbA1c aggregation.
-     * Static so a configuration change does not spawn a second thread.
-     */
-    private static final java.util.concurrent.ExecutorService BG_EXECUTOR =
-            java.util.concurrent.Executors.newSingleThreadExecutor(runnable -> {
-                Thread thread = new Thread(runnable, "checkmate-bg");
-                thread.setPriority(Thread.NORM_PRIORITY);
-                return thread;
-            });
-
-    /** Guards against overlapping cache loads (onResume + reload tap + menu close). */
-    private boolean isLoadingLocalData = false;
-
     private static final String PREFS_NAME = "donation_prefs";
     private static final String KEY_LAST_SHOWN = "donation_last_shown";
 
@@ -94,9 +84,6 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
     public void onResume() {
         super.onResume();
 
-        SpeedLog.begin("REFRESH");
-        SpeedLog.note("REFRESH", "onResume() entered (local cache + cached-chart rebuild)");
-
         // Check if Theme was changed
         String theme = sharedPref.getString(SettingsActivity.KEY_PREF_COLOR_THEME, "");
         if (!currentTheme.equals(theme))
@@ -104,15 +91,11 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
 
         // start Program
         startProgram();
-        SpeedLog.lap("REFRESH", "startProgram() returned to the UI thread");
-
         animateRefreshButton(this);
 
         // Wähle ein View als Parent, z. B. die Root-Layout ID
         View coordinator = findViewById(R.id.main_layout);
         showCoffeeDonationSnackbar(coordinator);
-
-        SpeedLog.lap("REFRESH", "onResume() finished");
     }
 
     //-------------------------------------------------------------------------------
@@ -120,9 +103,6 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
     //-------------------------------------------------------------------------------
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        SpeedLog.begin("STARTUP");
-        SpeedLog.note("STARTUP", "onCreate() entered");
-
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false);
         sharedPref = PreferenceManager.getDefaultSharedPreferences(this);
         String initialTheme = sharedPref.getString(SettingsActivity.KEY_PREF_COLOR_THEME, "bright");
@@ -135,7 +115,6 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
         androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        SpeedLog.lap("STARTUP", "prefs + theme + splash installed + super.onCreate()");
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(true);
 
 
@@ -162,7 +141,6 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(!isDark);
 
         setContentView(R.layout.activity_main);
-        SpeedLog.lap("STARTUP", "setContentView(activity_main) inflated");
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main_layout), (v, windowInsets) -> {
             Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -236,7 +214,8 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
             }
         }
 
-        SpeedLog.lap("STARTUP", "onCreate() finished (first frame not drawn yet)");
+
+
     }
 
     public void setAppTheme(String theme) {
@@ -262,7 +241,6 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
     }
 
     public void startProgram() {
-        SpeedLog.note("LOCAL", "startProgram() entered");
 
         //-------------------------------------------------------------------------------
         // Horizontal Screen Size Setting : Guideline Position (Default is 81 percent for Nexus5X)
@@ -274,80 +252,28 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
         guideLine.setLayoutParams(params);
 
         //-------------------------------------------------------------------------------
-        // Load local copy of glucose data off the UI thread, then refresh from Nightscout
+        // Load local copy of glucose data
         //-------------------------------------------------------------------------------
-        loadLocalData();
-    }
+        // If local data can be retrieved load first local and then update data
+        ArrayList<GlucoseEntry> glucoseDataRaw;
 
-    //-------------------------------------------------------------------------------
-    // Reads the cache AND aggregates it on a background thread, so the first frame can
-    // be drawn immediately. Only the chart building itself needs the UI thread.
-    //-------------------------------------------------------------------------------
-    private void loadLocalData() {
-        if (isLoadingLocalData) {
-            return;
-        }
-        isLoadingLocalData = true;
+        try {
+            FileInputStream fis;
+            fis = this.openFileInput("glucoseDataRaw.dat");
+            BufferedInputStream bFis = new BufferedInputStream(fis);
+            ObjectInputStream is = new ObjectInputStream(bFis);
+            glucoseDataRaw = (ArrayList<GlucoseEntry>) is.readObject();
+            is.close();
+            fis.close();
 
-        SpeedLog.begin("LOCAL");
-        BG_EXECUTOR.execute(() -> {
-            ArrayList<GlucoseEntry> cached = null;
-            CalcHba1c calc = null;
-            try {
-                cached = GlucoseCacheStore.read(getApplicationContext());
-                if (cached != null && !cached.isEmpty()) {
-                    calc = computeHba1c(cached);
-                } else {
-                    SpeedLog.note("LOCAL", "no local cache available");
-                }
-            } catch (Exception e) {
-                SpeedLog.note("LOCAL", "cache read failed: " + e);
+            // If local data was found -> load it
+            if (glucoseDataRaw.size() > 0) {
+                processFinish(glucoseDataRaw, false);
             }
 
-            final ArrayList<GlucoseEntry> finalCached = cached;
-            final CalcHba1c finalCalc = calc;
-            runOnUiThread(() -> {
-                isLoadingLocalData = false;
-                if (isFinishing() || isDestroyed()) {
-                    return;
-                }
-
-                if (finalCalc != null) {
-                    glucoseDataRawStore = finalCached;
-                    lastDate = finalCached.get(0);
-                    calcHba1c = finalCalc;
-
-                    SpeedLog.begin("CHART");
-                    createCharts(finalCalc);
-                    SpeedLog.lap("CHART", "createCharts() total (6 MPAndroidChart views)");
-                }
-                SpeedLog.lap("LOCAL", "cache read [bg thread] + all charts built [UI thread]");
-
-                refreshFromNetwork();
-            });
-        });
-    }
-
-    //-------------------------------------------------------------------------------
-    // HbA1c + averages. Pure number crunching -> safe to run off the UI thread.
-    //-------------------------------------------------------------------------------
-    private CalcHba1c computeHba1c(ArrayList<GlucoseEntry> data) {
-        SpeedLog.begin("CALC");
-        CalcHba1c calc = new CalcHba1c(data);
-        calc.CalcHba1c(this);
-        SpeedLog.lap("CALC", "CalcHba1c.CalcHba1c() -> " + calc.getHba1cData().size()
-                + " day buckets from " + data.size() + " readings");
-
-        calc.CalcAverageHba1c(calc.getHba1cData(),
-                parseInt(sharedPref.getString(SettingsActivity.KEY_PREF_HBA1C_DAYS, "90")));
-        SpeedLog.lap("CALC", "CalcHba1c.CalcAverageHba1c()");
-        return calc;
-    }
-
-    //-------------------------------------------------------------------------------
-    // Goto Nightscout and download data + reload local saved data
-    //-------------------------------------------------------------------------------
-    private void refreshFromNetwork() {
+        } catch (IOException | ClassNotFoundException fileNotFoundException) {
+            fileNotFoundException.printStackTrace();
+        }
 
         //-------------------------------------------------------------------------------
         // Goto Nightscout and download data + reload local saved data
@@ -409,9 +335,11 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
             } else if (!isSyncServiceRunning) {
                 // Max number of data points to receive from Nightscout
                 int nightscoutMaxDataPoints = parseInt(sharedPref.getString(SettingsActivity.KEY_PREF_DATA_POINTS, "30000"));
-                String sinceDate = "2015-08-28";
+
+                long sinceDate = 0L;
+
                 if (lastDate != null && nightscoutMaxDataPoints <= glucoseDataRawStore.size()) {
-                    sinceDate = lastDate.dateString;
+                    sinceDate = lastDate.date.getTime();
                 }
                 if (lastDate != null) {
                     if (new Date().getTime() - lastDate.date.getTime() < 5 * 60 * 1000) {
@@ -423,12 +351,17 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
                 buttonSync = this.findViewById(R.id.action_reload);
                 // Save start time before executing task
                 syncStartTime = System.currentTimeMillis();
+
                 if (buttonSync != null) {
                     buttonSync.startAnimation(rotateAnimation);
                 }
                 // Enter String to Nightscout Data
                 // Data formation example : https://github.com/nightscout/cgm-remote-monitor/blob/master/swagger.json
-                String url = nightscoutURLPref + "/api/v1/entries/sgv.csv?count=" + nightscoutMaxDataPoints + "&find[dateString][$gt]=" + sinceDate; // All Data
+                String url = nightscoutURLPref
+                        + "/api/v1/entries/sgv.csv?count="
+                        + nightscoutMaxDataPoints
+                        + "&find[date][$gt]="
+                        + sinceDate;
                 // Add token if necessary
                 if (!nightscoutTokenPref.equals("Enter your token here for the readable role at your nightscout page."))
                     url = url + "&token=" + nightscoutTokenPref;
@@ -438,9 +371,6 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
                 Toast.makeText(this, "Connecting to " + nightscoutURLPref, Toast.LENGTH_SHORT).show();
 
                 // Try to get data from Nightscout
-                SpeedLog.begin("NET");
-                SpeedLog.note("NET", "HTTP GET started (max " + nightscoutMaxDataPoints
-                        + " points, find[dateString][$gt]=" + sinceDate + ")");
                 ReadGlucoseEntry task = new ReadGlucoseEntry(this);
                 isSyncServiceRunning = true;
                 task.execute(url);
@@ -453,62 +383,48 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
     //-------------------------------------------------------------------------------
     @Override
     public void processFinish(ArrayList<GlucoseEntry> glucoseDataRaw, boolean saveData) {
-        SpeedLog.note("DATA", "processFinish(saveData=" + saveData + ", size="
-                + (glucoseDataRaw == null ? -1 : glucoseDataRaw.size()) + ")");
-
-        if (glucoseDataRaw == null || glucoseDataRaw.isEmpty()) {
-            if (glucoseDataRaw != null) {
-                Toast.makeText(this, "No Glucose Data found at the provided Nightscout URL..", Toast.LENGTH_SHORT).show();
-            }
-            finishSyncCycle(saveData);
-            return;
-        }
-
-        if (saveData) {
-            glucoseDataRaw.addAll(glucoseDataRawStore);
-            glucoseDataRawStore = glucoseDataRaw;
-        } else {
-            glucoseDataRawStore = glucoseDataRaw;
-        }
-        lastDate = glucoseDataRaw.get(0);
-        Toast.makeText(this, "Nightscout data received..", Toast.LENGTH_SHORT).show();
-
-        //-------------------------------------------------------------------------------
-        // Save Glucose Data to local file for faster startup (in separate thread)
-        //-------------------------------------------------------------------------------
-        if (saveData) {
-            int nightscoutMaxDataPoints = parseInt(sharedPref.getString(SettingsActivity.KEY_PREF_DATA_POINTS, "30000"));
-            while (glucoseDataRawStore.size() > nightscoutMaxDataPoints) {
-                glucoseDataRawStore.remove(glucoseDataRawStore.size() - 1);
-            }
-            SaveGlucoseData save = new SaveGlucoseData(this, this, glucoseDataRawStore);
-            save.execute();
-        }
-
-        //-------------------------------------------------------------------------------
-        // Calculate HbA1c (background) and only then build the charts (UI thread)
-        //-------------------------------------------------------------------------------
-        final ArrayList<GlucoseEntry> store = glucoseDataRawStore;
-        BG_EXECUTOR.execute(() -> {
-            final CalcHba1c calc = computeHba1c(store);
-            runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed()) {
-                    return;
+        if (glucoseDataRaw != null) {
+            if (glucoseDataRaw.size() > 0) {
+                if (saveData) {
+                    glucoseDataRaw.addAll(glucoseDataRawStore);
+                    glucoseDataRawStore = glucoseDataRaw;
+                } else {
+                    glucoseDataRawStore = glucoseDataRaw;
                 }
-                calcHba1c = calc;
+                lastDate = glucoseDataRaw.get(0);
+                //-------------------------------------------------------------------------------
+                // Save Glucose Data to local file for faster startup (in separate thread)
+                //-------------------------------------------------------------------------------
+                if (saveData) {
+                    int nightscoutMaxDataPoints = parseInt(sharedPref.getString(SettingsActivity.KEY_PREF_DATA_POINTS, "30000"));
+                    while (glucoseDataRawStore.size() > nightscoutMaxDataPoints) {
+                        glucoseDataRawStore.remove(glucoseDataRawStore.size() - 1);
+                    }
+                    SaveGlucoseData save = new SaveGlucoseData(this, this, glucoseDataRawStore);
+                    save.execute();
+                }
 
-                SpeedLog.begin("CHART");
-                createCharts(calc);
-                SpeedLog.lap("CHART", "createCharts() total (6 MPAndroidChart views)");
+                //-------------------------------------------------------------------------------
+                // Calculate HbA1c
+                //-------------------------------------------------------------------------------
+                calcHba1c = new CalcHba1c(glucoseDataRawStore);
+                calcHba1c.CalcHba1c(this);
 
-                finishSyncCycle(saveData);
-            });
-        });
-    }
+                // Load saved settings from shared preferences
+                calcHba1c.CalcAverageHba1c(calcHba1c.getHba1cData(), parseInt(sharedPref.getString(SettingsActivity.KEY_PREF_HBA1C_DAYS, "90")));
 
-    private void finishSyncCycle(boolean saveData) {
+                // Call the chart creation algorithm
+                createCharts(calcHba1c);
+            }
+        }
+
+        if (glucoseDataRaw != null && glucoseDataRaw.size() == 0) {
+            Toast.makeText(this, "No Glucose Data found at the provided Nightscout URL..", Toast.LENGTH_SHORT).show();
+        } else {
+            Toast.makeText(this, "Nightscout data received..", Toast.LENGTH_SHORT).show();
+        }
+
         if (saveData) {
-            SpeedLog.lap("NET", "network download + CSV parse + rebuild of all charts");
             isSyncServiceRunning = false;
         }
         if (buttonSync != null) {
@@ -527,7 +443,6 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
         LineChartClass lineChart = new LineChartClass(this, calcHba1c.getHba1cData(), calcHba1c.daysGoingBackCount);
         lineChart.createChart(calcHba1c.getHba1cData().size() - 1, true);
         lineChart.mChart.moveViewToX(calcHba1c.getHba1cData().size());
-        SpeedLog.lap("CHART", "LineChartClass");
         //-------------------------------------------------------------------------------
         //Create Line Average Chart
         //-------------------------------------------------------------------------------
@@ -537,7 +452,6 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
         YAxis YAxisLeft = lineChart.mChart.getAxisLeft();
         lineAvgChart.left.setAxisMaximum(YAxisLeft.mAxisMaximum);
         lineAvgChart.left.setAxisMinimum(YAxisLeft.mAxisMinimum);
-        SpeedLog.lap("CHART", "LineChartAvgClass");
 
         //-------------------------------------------------------------------------------
         // Create Low Events Line Chart
@@ -545,7 +459,6 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
         LowLineChartClass lowLineChart = new LowLineChartClass(this, calcHba1c.getHba1cData(), calcHba1c.daysGoingBackCount);
         lowLineChart.createChart(calcHba1c.getHba1cData().size() - 1, true);
         lowLineChart.mChart.moveViewToX(calcHba1c.getHba1cData().size());
-        SpeedLog.lap("CHART", "LowLineChartClass");
 
         //-------------------------------------------------------------------------------
         // Create Bar Chart
@@ -553,7 +466,6 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
         BarChartClass barChart = new BarChartClass(this, calcHba1c.getHba1cData());
         barChart.createChart(calcHba1c.getHba1cData().size() - 1, true);
         barChart.bChart.moveViewToX(calcHba1c.getHba1cData().size());
-        SpeedLog.lap("CHART", "BarChartClass");
         //-------------------------------------------------------------------------------
         // Create Bar Average Chart
         //-------------------------------------------------------------------------------
@@ -563,7 +475,6 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
         YAxis bYAxisLeft = barChart.bChart.getAxisLeft();
         barAvgChart.bLeft.setAxisMaximum(bYAxisLeft.mAxisMaximum);
         barAvgChart.bLeft.setAxisMinimum(bYAxisLeft.mAxisMinimum);
-        SpeedLog.lap("CHART", "BarChartAvgClass");
 
         //-------------------------------------------------------------------------------
         // Create Day Line Chart
@@ -576,7 +487,6 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
 
         DayLineChartClass dayLineChart = new DayLineChartClass(this, calcHba1c.getHba1cData(), calcHba1c.getGlucoseData(), calcDayLineChartStats);
         dayLineChart.createChart(calcHba1c.getHba1cData().size() - 1, true, calcHba1c.sgvMin, calcHba1c.sgvMax);
-        SpeedLog.lap("CHART", "DayLineChartClass + CalcDayLineChartStats");
 
         //-------------------------------------------------------------------------------
         // Synchronize line and bar chart with ChartSync
@@ -594,7 +504,6 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
         OnChartValueSelectedListener daySelected = new OnChartValueSelectedListener() {
             @Override
             public void onValueSelected(Entry e, Highlight h) {
-                SpeedLog.begin("SELECT");
                 int x = (int) e.getX();
                 band.select(x, true);
                 lineChart.createChart(x, true);
@@ -606,7 +515,6 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
                 barAvgChart.createChart(calcHba1c.nDays, false);
 
                 dayLineChart.createChart(x, true, calcHba1c.sgvMin, calcHba1c.sgvMax);
-                SpeedLog.lap("SELECT", "1 tap on chart -> all 6 charts rebuilt");
                 lineChart.mChart.post(() -> chartSync.syncFrom(lineChart.mChart));
             }
 
@@ -665,16 +573,6 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
         //NotificationHelper notificationHelper = new NotificationHelper(this);
         //notificationHelper.createNotification();
 
-        //-------------------------------------------------------------------------------
-        // Speed check: ask the framework to report the fully drawn time
-        //-------------------------------------------------------------------------------
-        View speedRoot = findViewById(R.id.main_layout);
-        if (speedRoot != null) {
-            speedRoot.post(() -> {
-                SpeedLog.note("STARTUP", "reportFullyDrawn() -> charts are on screen");
-                reportFullyDrawn();
-            });
-        }
     }
 
     private boolean isNetworkConnected() {
@@ -711,10 +609,6 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
         }
 
         if (item.getItemId() == R.id.action_export_data) {
-            if (calcHba1c == null) {
-                Toast.makeText(this, "No data available to export", Toast.LENGTH_SHORT).show();
-                return true;
-            }
             // Pass the actual data list from your calcHba1c object
             String path = ExportManager.exportHba1cToCSV(this, calcHba1c.getHba1cData());
 
@@ -734,11 +628,9 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
             return true;
         }
         if (item.getItemId() == R.id.action_clear_data) {
-            // Clear data storage synchronously so the recreate() below cannot race the delete.
-            GlucoseCacheStore.clear(this);
-            glucoseDataRawStore = new ArrayList<>();
-            calcHba1c = null;
-            lastDate = null;
+            // Clear data storage
+            SaveGlucoseData save = new SaveGlucoseData(this, this, new ArrayList<>());
+            save.execute();
             recreate();
             return true;
         }
@@ -760,10 +652,6 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
 
 
     public void onDaysButtonClick(View view) {
-        if (calcHba1c == null) {
-            // Charts are still being built on the background thread.
-            return;
-        }
 
         // Days Array
         int[] daysArray = new int[]{7, 15, 31};
