@@ -269,56 +269,17 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
         // Check if Network Connection is up to Date
         if (isNetworkConnected()) {
 
-            // Load saved settings from shared preferences
-            SharedPreferences.Editor editor = sharedPref.edit();
-
             // Check if nightscout website is already set in preferences
             // Get the URL string from settings
-            String nightscoutURLPref = sharedPref.getString(SettingsActivity.KEY_PREF_NIGHTSCOUT_URL, ""); // Does not work right now
-            String nightscoutTokenPref = sharedPref.getString(SettingsActivity.KEY_PREF_NIGHTSCOUT_TOKEN, ""); // Does not work right now
+            String nightscoutURLPref = sharedPref.getString(SettingsActivity.KEY_PREF_NIGHTSCOUT_URL, "");
+            String nightscoutTokenPref = sharedPref.getString(SettingsActivity.KEY_PREF_NIGHTSCOUT_TOKEN, "");
 
-            if ((nightscoutURLPref.equals("Enter your Nightscout URL here (https://YOUR_NIGHTSCOUTPAGE.herokuapp.com/)")) && !initNightscoutURL) {
-                initNightscoutURL = true;
-                AlertDialog.Builder alertName = new AlertDialog.Builder(this);
-                final EditText editTextName1 = new EditText(this);
-
-                alertName.setTitle("Enter your Nightscout Webpage:");
-                alertName.setMessage("(https://YOURWEBPAGE.com)");
-                // titles can be used regardless of a custom layout or not
-                alertName.setView(editTextName1);
-                LinearLayout layoutName = new LinearLayout(this);
-                layoutName.setOrientation(LinearLayout.VERTICAL);
-                layoutName.addView(editTextName1); // displays the user input bar
-                alertName.setView(layoutName);
-
-                alertName.setPositiveButton("Enter", (dialog, whichButton) -> {
-                    editor.putString(SettingsActivity.KEY_PREF_NIGHTSCOUT_URL, editTextName1.getText().toString());
-                    editor.apply();
-                });
-
-                alertName.show(); // display the dialog
-
-                // Input Token Dialog
-
-                AlertDialog.Builder alertName2 = new AlertDialog.Builder(this);
-                final EditText editTextName2 = new EditText(this);
-                alertName2.setTitle("Enter your Nightscout Access Token:");
-                alertName2.setMessage("XX-XXXXXXXX");
-                alertName2.setView(editTextName2);
-                LinearLayout layoutName2 = new LinearLayout(this);
-                layoutName2.setOrientation(LinearLayout.VERTICAL);
-                layoutName2.addView(editTextName2); // displays the user input bar
-                alertName2.setView(layoutName2);
-
-                alertName2.setPositiveButton("Enter", (dialog, whichButton) -> {
-                    editor.putString(SettingsActivity.KEY_PREF_NIGHTSCOUT_TOKEN, editTextName2.getText().toString());
-                    editor.apply();
-                    startProgram();
-                });
-                alertName2.setNegativeButton("Without Token", (dialog, whichButton) -> startProgram());
-
-                alertName2.show(); // display the dialog
-
+            if (!isNightscoutUrlSet(nightscoutURLPref)) {
+                // First start (or URL cleared): ask for URL and token, then sync right away.
+                if (!initNightscoutURL) {
+                    initNightscoutURL = true;
+                    showNightscoutUrlDialog();
+                }
             } else if (!isSyncServiceRunning) {
                 // Max number of data points to receive from Nightscout
                 int nightscoutMaxDataPoints = parseInt(sharedPref.getString(SettingsActivity.KEY_PREF_DATA_POINTS, "30000"));
@@ -347,12 +308,15 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
                 // Data formation example : https://github.com/nightscout/cgm-remote-monitor/blob/master/swagger.json
                 // find[date][$gt] expects the epoch millis of the newest cached reading, so only
                 // the missing readings are transferred (sinceDate == 0 -> download the newest data).
+                //
+                // The find[date] parameter must ALWAYS be sent, even with 0: Nightscout answers a
+                // request without a date filter with only the newest ~1140 readings (about 4 days)
+                // and silently ignores a larger count - no matter if count=30000 is requested.
                 String url = nightscoutURLPref
                         + "/api/v1/entries/sgv.csv?count="
-                        + nightscoutMaxDataPoints;
-                if (sinceDate > 0) {
-                    url = url + "&find[date][$gt]=" + sinceDate;
-                }
+                        + nightscoutMaxDataPoints
+                        + "&find[date][$gt]="
+                        + sinceDate;
                 // Add token if necessary
                 if (!nightscoutTokenPref.equals("Enter your token here for the readable role at your nightscout page."))
                     url = url + "&token=" + nightscoutTokenPref;
@@ -370,6 +334,75 @@ public class MainActivity extends AppCompatActivity implements AsyncResponse {
                 task.execute(url);
             }
         }
+    }
+
+    //-------------------------------------------------------------------------------
+    // First start: URL -> token -> first sync
+    //-------------------------------------------------------------------------------
+
+    /** True when the URL preference holds something usable instead of the placeholder default. */
+    private boolean isNightscoutUrlSet(String url) {
+        if (url == null) {
+            return false;
+        }
+        String trimmed = url.trim();
+        return !trimmed.isEmpty() && !trimmed.startsWith("Enter your Nightscout URL here");
+    }
+
+    /**
+     * First start without a Nightscout URL: ask for the page, then for the token and start the
+     * first sync immediately.
+     *
+     * <p>The token dialog is only opened after the URL was entered. Showing both dialogs at once
+     * (the old behaviour) let the token dialog win the focus, so the first sync ran with the
+     * placeholder URL and failed with "no protocol".
+     */
+    private void showNightscoutUrlDialog() {
+        final EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setHint("https://YOURWEBPAGE.com");
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.addView(input);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Enter your Nightscout Webpage:")
+                .setMessage("(https://YOURWEBPAGE.com)")
+                .setView(layout)
+                .setPositiveButton("Enter", (dialog, whichButton) -> {
+                    String url = input.getText().toString().trim();
+                    if (isNightscoutUrlSet(url)) {
+                        sharedPref.edit()
+                                .putString(SettingsActivity.KEY_PREF_NIGHTSCOUT_URL, url)
+                                .apply();
+                    }
+                    showNightscoutTokenDialog();
+                })
+                .show();
+    }
+
+    /** Second step of the first start: token (or none) and then the first sync. */
+    private void showNightscoutTokenDialog() {
+        final EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setHint("XX-XXXXXXXX");
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.addView(input);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Enter your Nightscout Access Token:")
+                .setMessage("XX-XXXXXXXX")
+                .setView(layout)
+                .setPositiveButton("Enter", (dialog, whichButton) -> {
+                    sharedPref.edit()
+                            .putString(SettingsActivity.KEY_PREF_NIGHTSCOUT_TOKEN,
+                                    input.getText().toString().trim())
+                            .apply();
+                    startProgram(); // first sync right after the setup
+                })
+                .setNegativeButton("Without Token", (dialog, whichButton) -> startProgram())
+                .show();
     }
 
     //-------------------------------------------------------------------------------
